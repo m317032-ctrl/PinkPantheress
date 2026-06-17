@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>30蔡欣蓉</title>
+	<!-- Normalize -->
+	<link rel="stylesheet" href="assets/css/normalize.css">
+	<!-- Vendor -->
+	<link rel="stylesheet" href="assets/vendor/owlcarousel2/assets/owl.carousel.min.css">
+	<link rel="stylesheet" href="assets/vendor/fancybox3/jquery.fancybox.css">
+	<!-- Custom -->
+	<link rel="stylesheet" href="assets/css/style.css">
+
+	<style>
+		/* ① CD 裝飾圖持續旋轉 */
+		.parallax-2 {
+			animation: cd-spin 12s linear infinite;
+			transform-origin: center center;
+		}
+		@keyframes cd-spin {
+			from { transform: rotate(0deg); }
+			to   { transform: rotate(360deg); }
+		}
+
+		/* ⑦ 滑鼠跟隨粉紅光點 */
+		#cursor-glow {
+			pointer-events: none;
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 28px;
+			height: 28px;
+			border-radius: 50%;
+			background: radial-gradient(circle, rgba(255,102,162,0.55) 0%, rgba(255,102,162,0) 70%);
+			transform: translate(-50%, -50%);
+			transition: transform 0.08s ease, width 0.2s ease, height 0.2s ease, opacity 0.3s ease;
+			z-index: 99999;
+			mix-blend-mode: screen;
+		}
+		#cursor-glow.big {
+			width: 80px;
+			height: 80px;
+		}
+
+		/* ⑧ 黑膠翻轉效果 */
+
+		/* 翻轉外容器：固定高度讓正反面有空間 */
+		.flip-box {
+			perspective: 900px;
+			width: 100%;
+			/* 高度跟原本 image-container 的 75% padding-top 等高 */
+			padding-top: 75%;
+		}
+		.flip-inner {
+			position: absolute;
+			top: 0; left: 0;
+			width: 100%; height: 100%;
+			transform-style: preserve-3d;
+			transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+			border-radius: 8px;
+		}
+		.service-item:hover .flip-inner {
+			transform: rotateY(180deg);
+		}
+		/* 正面（封面圖） */
+		.flip-front,
+		.flip-back {
+			position: absolute;
+			top: 0; left: 0;
+			width: 100%; height: 100%;
+			backface-visibility: hidden;
+			-webkit-backface-visibility: hidden;
+			border-radius: 8px;
+			overflow: hidden;
+		}
+		.flip-front .image {
+			width: 100%; height: 100%;
+			background-size: cover;
+			background-position: center;
+		}
+		/* 背面（曲目列表） */
+		.flip-back {
+			transform: rotateY(180deg);
+			background-color: #111111;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: flex-start;
+			padding: 20px 22px;
+			box-shadow: inset 0 0 40px rgba(255,102,162,0.08);
+			border: 1px solid rgba(255,102,162,0.2);
+		}
+		.flip-back .fb-label {
+			font-size: 9px;
+			letter-spacing: 2.5px;
+			text-transform: uppercase;
+			color: #ff66a2;
+			margin-bottom: 10px;
+		}
+		.flip-back .fb-title {
+			font-size: 15px;
+			font-weight: bold;
+			color: #ffffff;
+			margin-bottom: 12px;
+			line-height: 1.3;
+		}
+		.flip-back ol {
+			list-style: decimal;
+			padding-left: 18px;
+			margin: 0;
+		}
+		.flip-back ol li {
+			font-size: 12px;
+			color: #cccccc;
+			line-height: 1.9;
+			list-style: decimal;
+		}
+		.flip-back ol li::marker {
+			color: #ff66a2;
+		}
+		/* 底部小黑膠唱片裝飾圓 */
+		.flip-back::after {
+			content: '';
+			position: absolute;
+			bottom: 14px;
+			right: 14px;
+			width: 36px;
+			height: 36px;
+			border-radius: 50%;
+			border: 6px solid #222;
+			box-shadow: 0 0 0 1px #ff66a2, inset 0 0 0 4px #333;
+			opacity: 0.5;
+		}
+
+		/* ③ 3D Tilt 卡片景深感（保留，套在整個 service-item） */
+		.service-item {
+			transform-style: preserve-3d;
+			will-change: transform;
+		}
+
+		/* Spotify Modal */
+		.spotify-modal-overlay {
+			display: none;
+			position: fixed;
+			inset: 0;
+			background: rgba(0,0,0,0.75);
+			z-index: 99998;
+			justify-content: center;
+			align-items: center;
+			backdrop-filter: blur(4px);
+		}
+		.spotify-modal-overlay.active {
+			display: flex;
+		}
+		.spotify-modal {
+			background: #111;
+			border-radius: 16px;
+			padding: 24px;
+			width: 90%;
+			max-width: 520px;
+			position: relative;
+			border: 1px solid rgba(255,102,162,0.3);
+			box-shadow: 0 0 40px rgba(255,102,162,0.2);
+			animation: modal-pop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+		}
+		@keyframes modal-pop {
+			from { transform: scale(0.85); opacity: 0; }
+			to   { transform: scale(1);    opacity: 1; }
+		}
+		.spotify-modal .modal-close {
+			position: absolute;
+			top: 12px;
+			right: 16px;
+			background: none;
+			border: none;
+			color: #aaa;
+			font-size: 24px;
+			cursor: pointer;
+			line-height: 1;
+			transition: color 0.2s;
+			z-index: 1;
+		}
+		.spotify-modal .modal-close:hover {
+			color: #ff66a2;
+		}
+		.spotify-modal iframe {
+			display: block;
+			width: 100%;
+			border-radius: 12px;
+		}
+
+
+		/* 裝飾小物件晃動動畫 */
+
+		/* parallax-1（櫻桃）：左右搖擺，像掛在樹上晃 */
+		.parallax-1 {
+			animation: cherry-swing 3.5s ease-in-out infinite;
+			transform-origin: top center;
+		}
+		@keyframes cherry-swing {
+			0%   { transform: rotate(-4deg); }
+			50%  { transform: rotate(4deg); }
+			100% { transform: rotate(-4deg); }
+		}
+
+		/* parallax-3（星星）：上下漂浮 + 微縮放 */
+		.parallax-3 {
+			animation: star-float 4s ease-in-out infinite;
+			transform-origin: center center;
+		}
+		@keyframes star-float {
+			0%   { transform: translateY(0px) scale(1); }
+			50%  { transform: translateY(-12px) scale(1.08); }
+			100% { transform: translateY(0px) scale(1); }
+		}
+
+		/* parallax-4：左右漂移 */
+		.parallax-4 {
+			animation: drift-lr 5s ease-in-out infinite;
+			transform-origin: center center;
+		}
+		@keyframes drift-lr {
+			0%   { transform: translateX(0px); }
+			50%  { transform: translateX(10px); }
+			100% { transform: translateX(0px); }
+		}
+
+		/* parallax-5：慢速旋轉 + 漂浮 */
+		.parallax-5 {
+			animation: gentle-spin 8s ease-in-out infinite;
+			transform-origin: center center;
+		}
+		@keyframes gentle-spin {
+			0%   { transform: rotate(0deg) translateY(0px); }
+			25%  { transform: rotate(5deg) translateY(-6px); }
+			75%  { transform: rotate(-5deg) translateY(6px); }
+			100% { transform: rotate(0deg) translateY(0px); }
+		}
+
+		/* parallax-6、7：呼吸感縮放，錯開不同步 */
+		.parallax-6 {
+			animation: breathe 4.5s ease-in-out infinite;
+			transform-origin: center center;
+		}
+		.parallax-7 {
+			animation: breathe 4.5s ease-in-out infinite 1s;
+			transform-origin: center center;
+		}
+		@keyframes breathe {
+			0%   { transform: scale(1); }
+			50%  { transform: scale(1.06); }
+			100% { transform: scale(1); }
+		}
+
+	</style>
+
+</head>
+<body>
+	<!-- ⑦ 滑鼠光點元素 -->
+	<div id="cursor-glow"></div>
+
+	<!-- 最外層 -->
+<div class="wrapper">
+		<!-- start header頁首 -->
+		<header class="header">
+			<div class="navbar">
+				<div class="container">
+					<a href="#" class="brand">
+						<h1>Pinkpantheress</h1>
+					</a>
+					<ul class="nav js-onePageNav">
+						<li class="nav-item">
+							<a href="index.html#about" class="nav-link">HOME</a>
+						</li>
+						<li class="nav-item">
+							<a href="index.html#service" class="nav-link">MUSIC</a>
+						</li>
+						<li class="nav-item">
+							<a href="index.html#reservation" class="nav-link">ABOUT</a>
+						</li>
+						<li class="nav-item">
+							<a href="index.html#menu" class="nav-link">VIDEOS</a>
+						</li>
+						<li class="nav-item">
+							<a href="index.html#contact" class="nav-link">TOUR</a>
+						</li>
+						<li class="nav-item">
+							<a href="evaluation.html" class="nav-link">CONTACT</a>
+						</li>
+						<!-- <a href="#!" class="close-btn">
+							<span></span>
+							<span></span>
+						</a> -->
+					</ul>
+					<a href="#!" class="menu-toggle">
+						<span></span>
+						<span></span>
+						<span></span>
+					</a>
+
+
+				</div>
+			</div>
+		</header>
+	<!-- end header頁尾 -->
+	
+	<!-- start main 主要內容 -->
+			<!-- Start main -->
+		<section class="main">
+			
+			<!-- Start jumbotron -->
+			<div class="jumbotron jumbotron-video">
+				<div class="mask-dark"></div>
+				<div class="container">
+					<div class="logo-image js-fadeInUp"></div>
+					<div class="btn-group-center js-fadeInUp">
+						<a href="#!" class="btn btn-lg btn-primary">LISTEN</a>
+						<a href="#!" class="btn btn-lg btn-secondary">FOLLOW</a>
+					</div>
+				</div>
+			</div>
+			<!-- End jumbotron -->
+
+
+			<!-- Start about -->
+			<div id="about" class="hero hero-bg-grey">
+				<img class="parallax-1 rellax" src="assets/images/parallax/001.png" alt="">
+				<div class="container">
+					<div class="row">
+						<div class="col-lg-6 col-md-12">
+							<div class="about-preview js-fadeInLeft">
+								<h3 class="title">Bringing Back the Warmth of the Y2K Sound</h3>
+								<p class="para">PinkPantheress brings a unique warmth to modern music, blending nostalgic early 2000s drum and bass with sweet, bedroom-pop melodies. Her short, catchy tracks feel like a cozy late-night conversation, capturing short stories of heartbreak and youth that stay with you long after the song ends.</p>
+								<a href="https://www.instagram.com/pinkpantheress/" target="_blank" class="btn btn-primary">Discover More</a>
+							</div>
+						</div>
+						<div class="col-lg-6 col-md-12">
+							<div class="js-fadeInRight">
+								<div class="image-container">
+									<div class="image" style="background-image: url('assets/images/products/product005.jpg');"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- End about -->
+
+
+			<!-- Start service -->
+			<div id="service" class="hero hero-bg-white">
+				<img src="assets/images/parallax/002.png" alt="" class="rellax parallax-2" data-rellax-speed="-2">
+				<div class="container">
+					<div class="section-intro js-fadeInUp">
+						<h2 class="title">ALBUMS</h2>
+						<p class="para">Explore the musical world of PinkPantheress, featuring her platinum-certified tracks,<br>award-winning collaborations, and her unique visual aesthetics that define the Y2K revival.
+					</div>
+					<div class="service-group">
+						<div class="row">
+							<div class="col-lg-4 col-md-6 col-sm-12">
+								<div class="service-item js-fadeInUp">
+									<!-- flip box -->
+									<div class="flip-box">
+										<div class="flip-inner">
+											<div class="flip-front">
+												<div class="image" style="background-image: url('assets/images/products/product001.jpg');"></div>
+											</div>
+											<div class="flip-back">
+												<p class="fb-label">Tracklist</p>
+												<p class="fb-title">to hell with it</p>
+												<ol>
+													<li>Pain</li>
+													<li>Just for me</li>
+													<li>Break it off</li>
+													<li>All my friends know</li>
+													<li>Passion fruit</li>
+													<li>noticed</li>
+												</ol>
+											</div>
+										</div>
+									</div>
+									<div class="preview">
+										<h4 class="title">to hell with it</h4>
+										<h5 class="subtitle">Debut Mixtape (2021)</h5>
+										<p class="para">The TikTok hits like 'Pain' and 'Just for me', this mixtape perfectly defines her signature bedroom-pop and early-2000s UK garage sound.</p>
+										<a href="#!" class="btn btn-secondary js-spotify-btn" data-spotify="65YAjLCn7Jp33nJpOxIPMe">New Release</a>
+									</div>
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-6 col-sm-12">
+								<div class="service-item">
+									<div class="flip-box">
+										<div class="flip-inner">
+											<div class="flip-front">
+												<div class="image" style="background-image: url('assets/images/products/product002.jpg');"></div>
+											</div>
+											<div class="flip-back">
+												<p class="fb-label">Tracklist</p>
+												<p class="fb-title">Fancy that</p>
+												<ol>
+													<li>Fancy that</li>
+													<li>Boy's a liar</li>
+													<li>Angel</li>
+													<li>Tonight</li>
+													<li>Capable of love</li>
+												</ol>
+											</div>
+										</div>
+									</div>
+									<div class="preview">
+										<h4 class="title">Fancy that</h4>
+										<h5 class="subtitle">Exclusive EP Release</h5>
+										<p class="para">An enchanting extended play that showcases her artistic growth and experimental beats and her signature sweet, airy vocals.</p>
+										<a href="#!" class="btn btn-secondary js-spotify-btn" data-spotify="3o81FH5FTYVtoBQOZr3T7y">New Release</a>
+									</div>
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-6 col-sm-12">
+								<div class="service-item">
+									<div class="flip-box">
+										<div class="flip-inner">
+											<div class="flip-front">
+												<div class="image" style="background-image: url('assets/images/products/product003.jpg');"></div>
+											</div>
+											<div class="flip-back">
+												<p class="fb-label">Tracklist</p>
+												<p class="fb-title">Fancy Some More?</p>
+												<ol>
+													<li>Boy's a liar Pt. 2</li>
+													<li>Illegal (ft. Gazo)</li>
+													<li>Girl like me</li>
+													<li>Stateside</li>
+													<li>Do you miss me?</li>
+												</ol>
+											</div>
+										</div>
+									</div>
+									<div class="preview">
+										<h4 class="title">Fancy Some More?</h4>
+										<h5 class="subtitle">Deluxe & Remix Collection</h5>
+										<p class="para">A dynamic continuation of her musical journey, packed with fresh club remixes and unreleased fan-favorites. This collection takes her unique Y2K sound.</p>
+										<a href="#!" class="btn btn-secondary js-spotify-btn" data-spotify="12Lig9oAX9nvpWHft5cHgF">New Release</a>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- End service -->
+
+
+			<!-- Start reservation -->
+			<div id="reservation" class="hero reservation">
+				<div class="mask-dark"></div>
+				<img src="assets/images/parallax/003.png" alt="" class="rellax parallax-3" data-rellax-speed="-2">
+				<div class="container">
+					<div class="section-intro js-fadeInUp">
+						<h2 class="title">NEWSLETTER</h2>
+						<p class="para">Sign up with your email address to receive the latest news, exclusive merch drops, and tour updates from PinkPantheress.</p>
+					</div>
+					<div class="btn-group-center js-fadeInUp">
+						<a href="https://www.pantheress.pink/" target="_blank" class="btn btn-primary btn-lg">SUBSCRIBE</a>
+					</div>
+				</div>
+			</div>
+			<!-- End reservation -->
+
+
+			<!-- Start menu -->
+			<div id="menu" class="hero">
+				<img src="assets/images/parallax/004.png" alt="" class="rellax parallax-4" data-rellax-speed="-2">
+				<div class="container">
+					<div class="section-intro js-fadeInUp">
+						<h2 class="title">VIDEOS</h2>
+						<p class="para">Watch the latest official music videos and iconic <br>live performances from PinkPantheress.</p>
+					</div>
+					<div class="menu-list js-fadeInUp">
+						<div class="title-bar">
+							<h3 class="title"> MUSIC VIDEOS & CLIPS</h3>
+							<a href="https://youtube.com/@ponies721?si=migEUKKQ7LEnjWQvV" target="_blank" class="btn btn-secondary mobile-hidden">more</a>
+						</div>
+						<div class="owl-carousel owl-theme">
+							<a class="list-item" target="_blank" href="https://youtu.be/oftolPu9qp4?t=35" style="display: block; text-decoration: none;">
+								<div class="image-container" style="width: 100%; height: 250px; overflow: hidden; border-radius: 8px;">
+									<div class="image" style="background-image: url('https://img.youtube.com/vi/oftolPu9qp4/maxresdefault.jpg'); background-size: cover; background-position: center; width: 100%; height: 100%;"></div>
+								</div>
+								<div class="preview">
+									<h5 class="title">Boy's a liar Pt. 2</h5>
+									<h6 class="subtitle">Official Music Video</h6>
+								</div>
+							</a>
+
+							<a class="list-item" target="_blank" href="https://youtu.be/IrEFKJnl1H8?t=49" style="display: block; text-decoration: none;">
+								<div class="image-container" style="width: 100%; height: 250px; overflow: hidden; border-radius: 8px;">
+									<div class="image" style="background-image: url('https://img.youtube.com/vi/IrEFKJnl1H8/maxresdefault.jpg'); background-size: cover; background-position: center; width: 100%; height: 100%;"></div>
+								</div>
+								<div class="preview">
+									<h5 class="title">Tonight</h5>
+									<h6 class="subtitle">Official Music Video</h6>
+								</div>
+							</a>
+
+							<a class="list-item" target="_blank" href="https://youtu.be/TFWXqLSr4ZM" style="display: block; text-decoration: none;">
+								<div class="image-container" style="width: 100%; height: 250px; overflow: hidden; border-radius: 8px;">
+									<div class="image" style="background-image: url('https://img.youtube.com/vi/TFWXqLSr4ZM/maxresdefault.jpg'); background-size: cover; background-position: center; width: 100%; height: 100%;"></div>
+								</div>
+								<div class="preview">
+									<h5 class="title">illegal</h5>
+									<h6 class="subtitle">Official Music Video</h6>
+								</div>
+							</a>
+
+							<a class="list-item" target="_blank" href="https://youtu.be/qRAJowgHqxA?t=29" style="display: block; text-decoration: none;">
+								<div class="image-container" style="width: 100%; height: 250px; overflow: hidden; border-radius: 8px;">
+									<div class="image" style="background-image: url('https://img.youtube.com/vi/qRAJowgHqxA/maxresdefault.jpg'); background-size: cover; background-position: center; width: 100%; height: 100%;"></div>
+								</div>
+								<div class="preview">
+									<h5 class="title">Girl like me</h5>
+									<h6 class="subtitle">Official Music Video</h6>
+								</div>
+							</a>
+
+							<a class="list-item" target="_blank" href="https://youtu.be/lIxQe1R5hs0?t=56" style="display: block; text-decoration: none;">
+								<div class="image-container" style="width: 100%; height: 250px; overflow: hidden; border-radius: 8px;">
+									<div class="image" style="background-image: url('https://img.youtube.com/vi/lIxQe1R5hs0/maxresdefault.jpg'); background-size: cover; background-position: center; width: 100%; height: 100%;"></div>
+								</div>
+								<div class="preview">
+									<h5 class="title">Stateside+Zara Larsson</h5>
+									<h6 class="subtitle">Official Music Video</h6>
+								</div>
+							</a>
+						</div>
+						<div class="btn-group-center desktop-hidden">
+							<a href="#!" class="btn btn-secondary">more</a>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- End menu -->
+
+
+			<!-- Start contact -->
+			<div id="contact" class="hero hero-bg-grey">
+				<img src="assets/images/parallax/005.png" alt="" class="rellax parallax-5" data-rellax-speed="-2">
+				<div class="container">
+					<div class="section-intro js-fadeInUp">
+						<h2 class="title">TOUR DATES</h2>
+						<p class="para">Catch PinkPantheress live on stage. Get your tickets before they sell out!</p>
+					</div>
+					<div class="row">
+						<div class="col-lg-6 col-md-12">
+							<div class="contact-info js-fadeInLeft">
+								<div class="info-item">
+									<h4 class="title"><span>OCT 15 - LONDON, UK</span></h4>
+									<div class="info">
+										<a href="#!">Alexandra Palace</a>
+										<span> | </span>
+										<a href="#!">TICKETS</a>
+									</div>
+								</div>
+								<div class="info-item">
+									<h4 class="title"><span>OCT 22 - NEW YORK, NY</span></h4>
+									<a href="#!" class="info">Madison Square Garden</a>
+								</div>
+								<div class="info-item">
+									<h4 class="title"><span>NOV 05 - TOKYO, JAPAN</span></h4>
+									<a href="#!" class="info">Zepp Haneda</a>
+								</div>
+							</div>
+						</div>
+						<div class="col-lg-6 col-md-12">
+							<div class="map-container js-fadeInRight">
+								<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d56173.84890361978!2d-0.1665294050335037!3d51.52134577538346!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47d8a00baf21de75%3A0x52963a5addd52a99!2z6Iux5ZyL5YCr5pWm!5e0!3m2!1szh-TW!2stw!4v1780386394874!5m2!1szh-TW!2stw" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+							</div>
+						</div>
+					</div>
+				</div>	
+			</div>
+			<!-- End contact -->
+		</section>
+		<!-- End main -->
+
+
+		<!-- Start footer -->
+		<footer class="footer">
+			<div class="mask-dark"></div>
+			<div class="hero">
+				<img src="assets/images/parallax/006.png" alt="" class="rellax parallax-6" data-rellax-speed="-2">
+				<img src="assets/images/parallax/007.png" alt="" class="rellax parallax-7" data-rellax-speed="-2">
+				<div class="container">
+					<!-- <a href="#!" class="brand"></a>
+					<ul class="nav">
+						<li class="nav-item">
+							<a href="" class="nav-link">MUSIC</a>
+						</li>
+						<li class="nav-item">
+							<a href="" class="nav-link">ABOUT</a>
+						</li>
+						<li class="nav-item">
+							<a href="" class="nav-link">VIDEOS</a>
+						</li>
+						<li class="nav-item">
+							<a href="" class="nav-link">TOUR</a>
+						</li>
+						<li class="nav-item">
+							<a href="" class="nav-link">CONTACT</a>
+						</li>
+					</ul> -->
+					<div class="section-intro js-fadeInUp">
+						<h2 class="title">JOIN THE MAILING LIST</h2>
+						<p class="para">Sign up to receive exclusive presale ticket codes and official tour merchandise updates!</p>
+					</div>
+
+
+					<form class="form js-fadeInUp" action="http://www.newsleopard.com/mailverify.htm?x=0000000065862abb01658ae5d37d35b1" target="popupwindow" method="post" onsubmit="window.open('', 'popupwindow', 'yesscrollbars=,width=350,height=115');return true">
+						<div class="form__item">
+							<label class="form__label" for="name">NAME：</label>
+							<input id="name" class="form__input" type="text" name="name">
+						</div>
+						<div class="form__item">
+							<label class="form__label" for="mail">EMAIL：</label>
+							<input id="mail" class="form__input" type="email" name="email">
+						</div>
+						<div class="form__item">
+							<input class="form__submit btn btn-primary btn-lg" type="submit" value="Presale Code">
+						</div>
+					</form>
+
+
+				</div>
+			</div>
+			<div class="copyright">
+				<p>© Copyright 2026 All rights reserved</p>
+			</div>
+		</footer>
+		<!-- End footer -->
+
+
+	</div>
+
+	<!-- Spotify Modal -->
+	<div class="spotify-modal-overlay" id="spotifyModal">
+		<div class="spotify-modal">
+			<button class="modal-close" id="spotifyClose">✕</button>
+			<iframe id="spotifyFrame" src="" height="352" frameBorder="0" allowfullscreen=""
+				allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+				loading="lazy"></iframe>
+		</div>
+	</div>
+	<script>
+		// Spotify Modal
+		(function(){
+			var overlay = document.getElementById('spotifyModal');
+			var frame   = document.getElementById('spotifyFrame');
+			var closeBtn= document.getElementById('spotifyClose');
+
+			document.querySelectorAll('.js-spotify-btn').forEach(function(btn){
+				btn.addEventListener('click', function(e){
+					e.preventDefault();
+					var albumId = this.getAttribute('data-spotify');
+					frame.src = 'https://open.spotify.com/embed/album/' + albumId + '?utm_source=generator';
+					overlay.classList.add('active');
+				});
+			});
+
+			// 點關閉按鈕
+			closeBtn.addEventListener('click', function(){
+				overlay.classList.remove('active');
+				frame.src = ''; // 停止播放
+			});
+
+			// 點背景也關閉
+			overlay.addEventListener('click', function(e){
+				if(e.target === overlay){
+					overlay.classList.remove('active');
+					frame.src = '';
+				}
+			});
+
+			// ESC 鍵關閉
+			document.addEventListener('keydown', function(e){
+				if(e.key === 'Escape'){
+					overlay.classList.remove('active');
+					frame.src = '';
+				}
+			});
+		})();
+	</script>
+
+</body>
+<!-- JS -->
+<!-- lib -->
+<script src="assets/vendor/jquery/jquery-3.3.1.min.js"></script>
+<!-- vendor -->
+<script src="assets/vendor/owlcarousel2/owl.carousel.min.js"></script>
+<script src="assets/vendor/vide/jquery.vide.min.js"></script>
+<script src="assets/vendor/rellax/rellax.min.js"></script>
+<script src="assets/vendor/fancybox3/jquery.fancybox.min.js"></script>
+<script src="assets/vendor/scrollreveal/scrollreveal.min.js"></script>
+<script src="assets/vendor/onePageNav/jquery.nav.js"></script>
+<!-- custom -->
+<script>
+	// 導覽列的變化
+	// x = $('.navbar').height();
+	// console.log(x);
+	// 抓取視窗偵測滾動事件
+	$(window).scroll(function(){
+		scrolledPx = $(this).scrollTop(); //抓取滾動距離
+		if(scrolledPx >= 200){ //條件判斷 "如果滾動距離大於200px"
+			$('.navbar').addClass('active'); //加上 active class
+		}else{
+			$('.navbar').removeClass('active'); //移除 active class
+		}
+	})
+
+
+	// 彈跳選單 or 下拉選單
+	$('.menu-toggle').on('click', function(){
+		$(this).toggleClass('active');
+		$('.navbar .nav').toggleClass('active');
+	})
+	$('.nav-link').on('click', function(){
+		$('.menu-toggle').removeClass('active');
+		$('.navbar .nav').removeClass('active');
+	})
+
+
+	// owl-carousel initialize
+	$(document).ready(function(){
+		$(".owl-carousel").owlCarousel({
+			responsive:{
+		 0:{
+		 items:2
+		 },
+		 769:{
+		 items:4
+		 }
+		 },
+			margin: 32,
+			// loop: true,
+			// autoplay: true,
+			// autoplayTimeout: 1000,
+			nav: true,
+			// navText: []
+		});
+	});
+
+
+	// vide
+	$('.jumbotron-video').vide({
+		'mp4': 'assets/video/bg.mp4',
+		'webm': 'assets/video/bg.webm',
+		'ogv': 'assets/video/bg.ogv',
+		'poster': 'assets/images/bg/bg001.jpg'
+	}, {
+		posterType: 'none'
+	});
+
+
+	// rellax
+	var rellax = new Rellax('.rellax', {
+		// speed: -2,
+		center: true,
+		// wrapper: null,
+		// round: true,
+		// vertical: true,
+		// horizontal: false
+	});
+
+
+	// fancybox3
+	$('[data-fancybox]').fancybox({
+		// Options will go here
+		loop: true,
+		buttons: [
+			// "zoom",
+			// "share",
+			// "slideShow",
+			// "fullScreen",
+			// "download",
+			// "thumbs",
+			"close"
+		],
+		infobar: false,
+		hideScrollbar: false
+	});
+
+
+	// scrollreveal
+	ScrollReveal().reveal('.js-fadeInUp',{
+		origin: 'bottom',
+		distance: '50px',
+		delay: 200,
+		duration: 800
+		// reset: true
+	});
+	ScrollReveal().reveal('.js-fadeInLeft',{
+		origin: 'left',
+		distance: '50px',
+		delay: 200,
+		duration: 800
+		// reset: true
+	});
+	ScrollReveal().reveal('.js-fadeInRight',{
+		origin: 'right',
+		distance: '50px',
+		delay: 200,
+		duration: 800
+		// reset: true
+	});
+	ScrollReveal().reveal('.service-item',{
+		origin: 'bottom',
+		distance: '50px',
+		duration: 500,
+		interval: 300
+	});
+
+
+	// onePageNav
+	$('.js-onePageNav').onePageNav({
+		currentClass: 'active'
+	})
+
+
+</script>
+
+<!-- ⑦ 滑鼠跟隨粉紅光點 JS -->
+<script>
+	(function(){
+		var glow = document.getElementById('cursor-glow');
+		document.addEventListener('mousemove', function(e){
+			glow.style.left = e.clientX + 'px';
+			glow.style.top  = e.clientY + 'px';
+		});
+		// hover 可點擊元素時放大
+		document.querySelectorAll('a, button, .service-item, .btn').forEach(function(el){
+			el.addEventListener('mouseenter', function(){ glow.classList.add('big'); });
+			el.addEventListener('mouseleave', function(){ glow.classList.remove('big'); });
+		});
+	})();
+</script>
+</html>
