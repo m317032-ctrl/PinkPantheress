@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>30蔡欣蓉 - PinkPantheress</title>
+	<!-- Normalize -->
+	<link rel="stylesheet" href="assets/css/normalize.css">
+	<!-- Vendor -->
+	<link rel="stylesheet" href="assets/vendor/owlcarousel2/assets/owl.carousel.min.css">
+	<link rel="stylesheet" href="assets/vendor/fancybox3/jquery.fancybox.css">
+	<!-- Custom -->
+	<link rel="stylesheet" href="assets/css/style.css">
+
+	<style>
+		/* 游標跟隨粉色光暈 */
+		#cursor-glow {
+			position: fixed;
+			width: 340px;
+			height: 340px;
+			border-radius: 50%;
+			pointer-events: none;
+			z-index: 9999;
+			transform: translate(-50%, -50%);
+			background: radial-gradient(circle, rgba(255,182,193,0.20) 0%, rgba(216,160,210,0.09) 45%, transparent 70%);
+			transition: opacity 0.3s ease;
+			mix-blend-mode: screen;
+			left: -999px;
+			top: -999px;
+		}
+
+		/* eval 卡片 hover 粉色光暈 */
+		.eval-card {
+			transition: box-shadow 0.4s ease, transform 0.4s ease;
+			border-radius: 8px;
+			overflow: hidden;
+		}
+		.eval-card:hover {
+			box-shadow: 0 0 28px 6px rgba(255, 182, 193, 0.55);
+			transform: translateY(-4px);
+		}
+		.eval-card .image {
+			transition: transform 0.5s ease;
+		}
+		.eval-card:hover .image {
+			transform: scale(1.05);
+		}
+	</style>
+</head>
+<body>
+	<!-- 游標光暈元素 -->
+	<div id="cursor-glow"></div>
+
+	<div class="wrapper">
+
+		<!-- Start header -->
+		<header class="header">
+			<div class="navbar">
+				<div class="container">
+					<a href="index.html" class="brand">
+						<h1>Pinkpantheress</h1>
+					</a>
+					<ul class="nav js-onePageNav">
+						<li class="nav-item">
+							<a href="index.html#about" class="nav-link">HOME</a>
+						</li>
+						<li class="nav-item">
+							<a href="index.html#service" class="nav-link">MUSIC</a>
+						</li>
+						<li class="nav-item">
+							<a href="index.html#reservation" class="nav-link">ABOUT</a>
+						</li>
+						<li class="nav-item">
+							<a href="index.html#menu" class="nav-link">VIDEOS</a>
+						</li>
+						<li class="nav-item">
+							<a href="index.html#contact" class="nav-link">TOUR</a>
+						</li>
+						<li class="nav-item active">
+							<a href="evaluation.html" class="nav-link">CONTACT</a>
+						</li>
+					</ul>
+					<a href="#!" class="menu-toggle">
+						<span></span>
+						<span></span>
+						<span></span>
+					</a>
+				</div>
+			</div>
+		</header>
+		<!-- End header -->
+
+		<!-- Start main -->
+		<section class="main">
+			
+			<!-- Start page title -->
+			<div class="page-title">
+				<div class="mask-dark"></div>
+				<div class="section-intro js-fadeInUp">
+					<h2 class="title">FAN GALLERY</h2>
+					<p class="para">A collection of moments from fans around the world — concerts, merch, and memories.</p>
+				</div>
+			</div>
+			<!-- End page title -->
+
+			<!-- Start evaluation -->
+			<div class="hero">
+				<div class="container">
+					<div class="masonry-row">
+						<div class="masonry-col">
+							<div class="eval-card">
+								<img class="image" src="assets/images/evaluation/002.jpg" alt="">
+								<p class="para">"Saw her live in London and cried the entire set. Her music hits different in person." — @luna_uk</p>
+							</div>
+						</div>
+						<div class="masonry-col">
+							<div class="eval-card">
+								<img class="image" src="assets/images/evaluation/001.jpg" alt="">
+								<p class="para">"Boy's a liar came on and the whole crowd lost their minds. Best night of my life." — @milkytea99</p>
+							</div>
+						</div>
+						<div class="masonry-col">
+							<div class="eval-card">
+								<img class="image" src="assets/images/evaluation/003.jpg" alt="">
+								<p class="para">"Her set at Coachella was so dreamy — the lights, the sound, everything was perfect." — @dreampop_fan</p>
+							</div>
+						</div>
+						<div class="masonry-col">
+							<div class="eval-card">
+								<img class="image" src="assets/images/evaluation/004.jpg" alt="">
+								<p class="para">"Just for me started playing and I completely forgot where I was. Pure magic." — @y2kvibes</p>
+							</div>
+						</div>
+						<div class="masonry-col">
+							<div class="eval-card">
+								<img class="image" src="assets/images/evaluation/002.jpg" alt="">
+								<p class="para">"Finally got my hands on the merch — the pink hoodie is everything I dreamed of." — @pinkpantherfan</p>
+							</div>
+						</div>
+						<div class="masonry-col">
+							<div class="eval-card">
+								<img class="image" src="assets/images/evaluation/001.jpg" alt="">
+								<p class="para">"Pain came on shuffle at 2am and I haven't been the same since. Bedroom pop queen." — @latenight_tea</p>
+							</div>
+						</div>
+						<div class="masonry-col">
+							<div class="eval-card">
+								<img class="image" src="assets/images/evaluation/003.jpg" alt="">
+								<p class="para">"The way she blends garage and pop is unmatched. No one sounds like her. Ever." — @garagegirluk</p>
+							</div>
+						</div>
+						<div class="masonry-col">
+							<div class="eval-card">
+								<img class="image" src="assets/images/evaluation/004.jpg" alt="">
+								<p class="para">"Waited 3 hours for the front row and it was 100% worth it. She's the real deal." — @frontrow_always</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- End evaluation -->
+			
+		</section>
+		<!-- End main -->
+
+		<!-- Start footer -->
+		<footer class="footer">
+			<div class="mask-dark"></div>
+			<div class="hero">
+				<img src="assets/images/parallax/006.png" alt="" class="rellax parallax-6" data-rellax-speed="-2">
+				<img src="assets/images/parallax/007.png" alt="" class="rellax parallax-7" data-rellax-speed="-2">
+				<div class="container">
+					<div class="section-intro js-fadeInUp">
+						<h2 class="title">JOIN THE MAILING LIST</h2>
+						<p class="para">Sign up to receive exclusive presale ticket codes and official tour merchandise updates!</p>
+					</div>
+
+					<form class="form js-fadeInUp" action="http://www.newsleopard.com/mailverify.htm?x=0000000065862abb01658ae5d37d35b1" target="popupwindow" method="post" onsubmit="window.open('', 'popupwindow', 'yesscrollbars=,width=350,height=115');return true">
+						<div class="form__item">
+							<label class="form__label" for="name">NAME：</label>
+							<input id="name" class="form__input" type="text" name="name">
+						</div>
+						<div class="form__item">
+							<label class="form__label" for="mail">EMAIL：</label>
+							<input id="mail" class="form__input" type="email" name="email">
+						</div>
+						<div class="form__item">
+							<input class="form__submit btn btn-primary btn-lg" type="submit" value="Presale Code">
+						</div>
+					</form>
+
+				</div>
+			</div>
+			<div class="copyright">
+				<p>© Copyright 2026 All rights reserved</p>
+			</div>
+		</footer>
+		<!-- End footer -->
+
+	</div>
+</body>
+<!-- JS -->
+<script src="assets/vendor/jquery/jquery-3.3.1.min.js"></script>
+<script src="assets/vendor/masonry/masonry.pkgd.min.js"></script>
+<script src="assets/vendor/scrollreveal/scrollreveal.min.js"></script>
+<script>
+	// 導覽列滾動變化
+	$(window).scroll(function(){
+		scrolledPx = $(this).scrollTop();
+		if(scrolledPx >= 80){
+			$('.navbar').addClass('active');
+		}else{
+			$('.navbar').removeClass('active');
+		}
+	});
+
+	// 漢堡選單
+	$('.menu-toggle').on('click', function(){
+		$(this).toggleClass('active');
+		$('.navbar .nav').toggleClass('active');
+	});
+	$('.nav-link').on('click', function(){
+		$('.menu-toggle').removeClass('active');
+		$('.navbar .nav').removeClass('active');
+	});
+
+	// Masonry
+	$('.masonry-row').masonry({
+		itemSelector: '.masonry-col'
+	});
+
+	// ScrollReveal
+	ScrollReveal().reveal('.js-fadeInUp',{
+		origin: 'bottom', distance: '50px', delay: 200, duration: 800
+	});
+
+	// 游標光暈
+	(function(){
+		var glow = document.getElementById('cursor-glow');
+		document.addEventListener('mousemove', function(e){
+			glow.style.left = e.clientX + 'px';
+			glow.style.top  = e.clientY + 'px';
+			glow.style.opacity = '1';
+		});
+		document.addEventListener('mouseleave', function(){
+			glow.style.opacity = '0';
+		});
+	})();
+</script>
+
+</html>
